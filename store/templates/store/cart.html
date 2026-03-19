@@ -1,0 +1,81 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Cart | Sweet Whisk{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <h2 class="mb-4">Your Shopping Cart</h2>
+    
+    {% if cart_items %}
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="glass-card p-4">
+                {% for item in cart_items %}
+                <div class="d-flex align-items-center mb-4 pb-4 border-bottom">
+                    <img src="{{ item.product.image.url }}" 
+                         alt="{{ item.product.name }}"
+                         style="width: 100px; height: 100px; object-fit: cover; border-radius: 10px;" 
+                         class="me-4">
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">{{ item.product.name }}</h5>
+                        <p class="text-muted mb-2">${{ item.product.price }} each</p>
+                        <div class="d-flex align-items-center">
+                            <button class="btn btn-sm btn-outline-dark" 
+                                    onclick="updateCartQuantity({{ item.product.id }}, -1)">
+                                -
+                            </button>
+                            <span class="mx-3">{{ item.qty }}</span>
+                            <button class="btn btn-sm btn-outline-dark" 
+                                    onclick="updateCartQuantity({{ item.product.id }}, 1)">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <h5 class="mb-2">${{ item.subtotal }}</h5>
+                        <button class="btn btn-sm btn-outline-danger" 
+                                onclick="removeFromCart({{ item.product.id }})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="glass-card p-4">
+                <h4 class="mb-4">Order Summary</h4>
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Subtotal</span>
+                    <span>${{ total }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Delivery</span>
+                    <span class="text-success">Free</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-4">
+                    <h5>Total</h5>
+                    <h5 class="text-danger">${{ total }}</h5>
+                </div>
+                <a href="{% url 'checkout' %}" class="btn btn-premium w-100">
+                    Proceed to Checkout
+                </a>
+                <a href="{% url 'shop' %}" class="btn btn-outline-dark w-100 mt-2">
+                    Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-shopping-cart fa-4x text-muted mb-4"></i>
+        <h3>Your cart is empty</h3>
+        <p class="text-muted mb-4">Looks like you haven't added any cakes yet</p>
+        <a href="{% url 'shop' %}" class="btn btn-premium">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

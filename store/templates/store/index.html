@@ -1,0 +1,213 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Sweet Whisk | Premium Cake Boutique{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80" 
+         alt="Cake Background" class="hero-bg">
+    <div class="container position-relative z-1">
+        <div class="row align-items-center">
+            <div class="col-lg-6" data-aos="fade-right" data-aos-duration="1000">
+                <span class="badge bg-white text-dark mb-3 px-3 py-2 rounded-pill shadow-sm">
+                    ✨ Premium Bakery
+                </span>
+                <h1 class="display-3 mb-4 text-white" style="text-shadow: 2px 2px 10px rgba(0,0,0,0.3);">
+                    Life is Sweet, <br>
+                    <span class="text-warning">Eat the Cake.</span>
+                </h1>
+                <p class="lead text-white mb-5" style="text-shadow: 1px 1px 5px rgba(0,0,0,0.3);">
+                    Handcrafted desserts made with love, premium ingredients, and a touch of magic.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{% url 'shop' %}" class="btn btn-premium btn-lg">Order Now</a>
+                    <a href="#about" class="btn btn-light btn-lg rounded-pill px-4">Explore Menu</a>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block">
+                <img src="https://pngimg.com/uploads/cake/cake_PNG2023.png" 
+                     alt="Hero Cake" class="img-fluid floating-element" 
+                     style="max-height: 600px;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="display-5">Fresh From the Oven</h2>
+            <p class="text-muted">Our most loved creations this week</p>
+        </div>
+        
+        <div class="row g-4">
+            {% if featured_products %}
+                {% for product in featured_products %}
+                <div class="col-md-6 col-lg-3" data-aos="fade-up">
+                    <div class="product-card shadow-sm h-100">
+                        <div class="product-img-wrapper">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                            {% else %}
+                                <img src="https://via.placeholder.com/300x250?text=No+Image" alt="{{ product.name }}">
+                            {% endif %}
+                        </div>
+                        <div class="p-3">
+                            <h5 class="mb-1">{{ product.name }}</h5>
+                            {% if product.description %}
+                                <p class="text-muted small">{{ product.description|truncatewords:10 }}</p>
+                            {% else %}
+                                <p class="text-muted small">Delicious handmade cake</p>
+                            {% endif %}
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="fw-bold">${{ product.price }}</span>
+                                <button class="btn btn-sm btn-premium" 
+                                        onclick="addToCartAPI({{ product.id }})">
+                                    <i class="fas fa-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center">
+                    <p class="text-muted">No featured products available</p>
+                    <a href="{% url 'shop' %}" class="btn btn-premium">View All Products</a>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'shop' %}" class="btn btn-outline-dark rounded-pill px-5">
+                View All Products
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="py-5 bg-white" id="about">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="display-5">Our Categories</h2>
+            <p class="text-muted">Find the perfect cake for every occasion</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3" data-aos="zoom-in">
+                <div class="glass-card p-4 text-center h-100">
+                    <i class="fas fa-birthday-cake fa-3x text-danger mb-3"></i>
+                    <h4>Birthday</h4>
+                    <a href="{% url 'shop' %}" class="text-decoration-none text-muted">
+                        View Collection →
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="zoom-in">
+                <div class="glass-card p-4 text-center h-100">
+                    <i class="fas fa-ring fa-3x text-danger mb-3"></i>
+                    <h4>Wedding</h4>
+                    <a href="{% url 'shop' %}" class="text-decoration-none text-muted">
+                        View Collection →
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="zoom-in">
+                <div class="glass-card p-4 text-center h-100">
+                    <i class="fas fa-cookie-bite fa-3x text-danger mb-3"></i>
+                    <h4>Cupcakes</h4>
+                    <a href="{% url 'shop' %}" class="text-decoration-none text-muted">
+                        View Collection →
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="zoom-in">
+                <div class="glass-card p-4 text-center h-100">
+                    <i class="fas fa-magic fa-3x text-danger mb-3"></i>
+                    <h4>Custom</h4>
+                    <a href="{% url 'shop' %}" class="text-decoration-none text-muted">
+                        Build Your Cake →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6" data-aos="fade-right">
+                <img src="https://images.unsplash.com/photo-1556910103-1c02745a30bf?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" 
+                     alt="Baker" class="img-fluid rounded-4 shadow-lg">
+            </div>
+            <div class="col-lg-6 ps-lg-5 mt-4 mt-lg-0" data-aos="fade-left">
+                <h2 class="display-6 mb-4">Our Story</h2>
+                <p class="lead text-muted">
+                    Sweet Whisk started with a simple mission: to bring joy through delicious, 
+                    handcrafted cakes.
+                </p>
+                <p class="text-muted mb-4">
+                    Every cake is made with premium ingredients, love, and attention to detail. 
+                    We believe that every celebration deserves something special.
+                </p>
+                <div class="row g-4">
+                    <div class="col-6">
+                        <div class="text-center">
+                            <h3 class="display-4 text-danger">5+</h3>
+                            <p class="text-muted">Years Experience</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center">
+                            <h3 class="display-4 text-danger">1000+</h3>
+                            <p class="text-muted">Happy Clients</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="py-5 bg-white" id="contact">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="display-5">Get In Touch</h2>
+            <p class="text-muted">Have questions? We'd love to hear from you</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-up">
+                <div class="glass-card p-4 text-center h-100">
+                    <i class="fas fa-phone fa-2x text-danger mb-3"></i>
+                    <h5>Call Us</h5>
+                    <p class="text-muted">+254 700 000 000</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up">
+                <div class="glass-card p-4 text-center h-100">
+                    <i class="fas fa-envelope fa-2x text-danger mb-3"></i>
+                    <h5>Email Us</h5>
+                    <p class="text-muted">hello@sweetwhisk.com</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up">
+                <div class="glass-card p-4 text-center h-100">
+                    <i class="fas fa-map-marker-alt fa-2x text-danger mb-3"></i>
+                    <h5>Visit Us</h5>
+                    <p class="text-muted">Nairobi, Kenya</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

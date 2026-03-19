@@ -1,0 +1,125 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Shop | Sweet Whisk{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2 class="display-6">Our Menu</h2>
+            <p class="text-muted">Browse our delicious collection</p>
+        </div>
+        <div class="col-md-4">
+            <input type="text" id="productSearch" class="form-control rounded-pill" placeholder="🔍 Search cakes...">
+        </div>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="mb-4">
+        <a href="{% url 'shop' %}" class="btn btn-outline-dark rounded-pill me-2 mb-2">All</a>
+        {% for cat in categories %}
+        <a href="?category={{ cat.id }}" class="btn btn-outline-dark rounded-pill me-2 mb-2">{{ cat.name }}</a>
+        {% endfor %}
+    </div>
+
+    <!-- Products Grid -->
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-md-4 col-lg-3">
+            <div class="product-card shadow-sm h-100" data-aos="fade-up">
+                <div class="product-img-wrapper">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/300x250?text=No+Image" alt="{{ product.name }}">
+                    {% endif %}
+                    
+                    <!-- Stock Status Badge -->
+                    {% if not product.is_available %}
+                        <div class="position-absolute top-0 start-0 m-2">
+                            <span class="badge bg-danger">❌ Unavailable</span>
+                        </div>
+                    {% elif product.stock_status == 'out_of_stock' %}
+                        <div class="position-absolute top-0 start-0 m-2">
+                            <span class="badge bg-danger">🚫 Out of Stock</span>
+                        </div>
+                    {% elif product.stock_status == 'low_stock' %}
+                        <div class="position-absolute top-0 start-0 m-2">
+                            <span class="badge bg-warning text-dark">⚠️ Only {{ product.stock_quantity }} Left!</span>
+                        </div>
+                    {% elif product.is_featured %}
+                        <div class="position-absolute top-0 start-0 m-2">
+                            <span class="badge bg-warning text-dark">⭐ Featured</span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="p-3">
+                    <h5 class="mb-1">{{ product.name }}</h5>
+                    {% if product.description %}
+                        <p class="text-muted small mb-2">{{ product.description|truncatewords:8 }}</p>
+                    {% else %}
+                        <p class="text-muted small mb-2">Delicious handmade cake</p>
+                    {% endif %}
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="fw-bold text-danger">${{ product.price }}</span>
+                        {% if product.is_available and product.stock_status != 'out_of_stock' %}
+                            <button class="btn btn-sm btn-premium" onclick="addToCartAPI({{ product.id }})">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        {% else %}
+                            <button class="btn btn-sm btn-secondary" disabled>
+                                <i class="fas fa-ban"></i> Unavailable
+                            </button>
+                        {% endif %}
+                    </div>
+                    <!-- Stock Info -->
+                    <div class="mt-2">
+                        {% if product.stock_status == 'in_stock' %}
+                            <small class="text-success"><i class="fas fa-check-circle"></i> In Stock</small>
+                        {% elif product.stock_status == 'low_stock' %}
+                            <small class="text-warning"><i class="fas fa-exclamation-triangle"></i> Only {{ product.stock_quantity }} left!</small>
+                        {% else %}
+                            <small class="text-danger"><i class="fas fa-times-circle"></i> Out of Stock</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-search fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No products found</h4>
+            <p class="text-muted mb-4">Check back soon for new delicious cakes!</p>
+            <a href="{% url 'home' %}" class="btn btn-premium">Back to Home</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('productSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const productCards = document.querySelectorAll('.product-card');
+            productCards.forEach(function(card) {
+                const productName = card.querySelector('h5');
+                if (productName) {
+                    const name = productName.innerText.toLowerCase();
+                    if (name.includes(searchTerm)) {
+                        card.parentElement.style.display = 'block';
+                    } else {
+                        card.parentElement.style.display = 'none';
+                    }
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

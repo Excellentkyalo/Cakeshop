@@ -1,0 +1,525 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard | Sweet Whisk{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5 mt-5">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="display-6 mb-1">📊 Admin Dashboard</h2>
+                        <p class="text-muted mb-0">Monitor sales, orders, products, and inventory</p>
+                    </div>
+                    <div>
+                        <span class="badge bg-primary p-2">
+                            <i class="fas fa-user-shield"></i> Admin Access
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Total Revenue -->
+        <div class="col-md-3">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <p class="text-muted mb-1 small text-uppercase">Total Revenue</p>
+                        <h3 class="mb-0 text-success">${{ total_revenue|floatformat:2 }}</h3>
+                    </div>
+                    <div class="text-success bg-white rounded-circle p-3">
+                        <i class="fas fa-dollar-sign fa-2x"></i>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <div class="d-flex justify-content-between small">
+                    <span class="text-muted">Last 7 days:</span>
+                    <span class="fw-bold">${{ revenue_7_days|floatformat:2 }}</span>
+                </div>
+                <div class="d-flex justify-content-between small mt-1">
+                    <span class="text-muted">This month:</span>
+                    <span class="fw-bold">${{ monthly_revenue|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Total Orders -->
+        <div class="col-md-3">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <p class="text-muted mb-1 small text-uppercase">Total Orders</p>
+                        <h3 class="mb-0 text-primary">{{ total_orders }}</h3>
+                    </div>
+                    <div class="text-primary bg-white rounded-circle p-3">
+                        <i class="fas fa-shopping-cart fa-2x"></i>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <div class="d-flex justify-content-between small">
+                    <span class="text-muted">Pending:</span>
+                    <span class="fw-bold text-warning">{{ pending_orders }}</span>
+                </div>
+                <div class="d-flex justify-content-between small mt-1">
+                    <span class="text-muted">Completed:</span>
+                    <span class="fw-bold text-success">{{ paid_orders }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Total Products -->
+        <div class="col-md-3">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <p class="text-muted mb-1 small text-uppercase">Total Products</p>
+                        <h3 class="mb-0 text-warning">{{ total_products }}</h3>
+                    </div>
+                    <div class="text-warning bg-white rounded-circle p-3">
+                        <i class="fas fa-box fa-2x"></i>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <div class="d-flex justify-content-between small">
+                    <span class="text-muted">In Stock:</span>
+                    <span class="fw-bold text-success">{{ in_stock|default:0 }}</span>
+                </div>
+                <div class="d-flex justify-content-between small mt-1">
+                    <span class="text-muted">Out of Stock:</span>
+                    <span class="fw-bold text-danger">{{ out_of_stock|default:0 }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Total Customers -->
+        <div class="col-md-3">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <p class="text-muted mb-1 small text-uppercase">Total Customers</p>
+                        <h3 class="mb-0 text-info">{{ total_customers }}</h3>
+                    </div>
+                    <div class="text-info bg-white rounded-circle p-3">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <div class="d-flex justify-content-between small">
+                    <span class="text-muted">Failed Orders:</span>
+                    <span class="fw-bold text-danger">{{ failed_orders }}</span>
+                </div>
+                <div class="d-flex justify-content-between small mt-1">
+                    <span class="text-muted">Avg Order:</span>
+                    <span class="fw-bold">${{ avg_order_value|default:"0.00" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Row -->
+    <div class="row g-4 mb-4">
+        <!-- Order Status Chart -->
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="mb-4">
+                    <i class="fas fa-chart-pie text-primary"></i> Order Status
+                </h5>
+                <div class="text-center mb-4">
+                    <div class="mb-3">
+                        <span class="badge bg-warning text-dark p-2 me-1">
+                            ⏳ Pending: {{ pending_orders }}
+                        </span>
+                        <span class="badge bg-success p-2 me-1">
+                            ✓ Paid: {{ paid_orders }}
+                        </span>
+                        <span class="badge bg-danger p-2">
+                            ✗ Failed: {{ failed_orders }}
+                        </span>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress mb-2" style="height: 25px;">
+                        {% if total_orders > 0 %}
+                            {% widthratio pending_orders total_orders 100 as pending_pct %}
+                            {% widthratio paid_orders total_orders 100 as paid_pct %}
+                            {% widthratio failed_orders total_orders 100 as failed_pct %}
+                            
+                            <div class="progress-bar bg-warning" role="progressbar" 
+                                 style="width: {{ pending_pct }}%" 
+                                 title="Pending: {{ pending_pct }}%">
+                            </div>
+                            <div class="progress-bar bg-success" role="progressbar" 
+                                 style="width: {{ paid_pct }}%" 
+                                 title="Paid: {{ paid_pct }}%">
+                            </div>
+                            <div class="progress-bar bg-danger" role="progressbar" 
+                                 style="width: {{ failed_pct }}%" 
+                                 title="Failed: {{ failed_pct }}%">
+                            </div>
+                        {% else %}
+                            <div class="progress-bar bg-secondary" style="width: 100%">No Orders</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row text-center small mt-3">
+                        <div class="col-4">
+                            <strong class="text-warning">{{ pending_pct|default:0 }}%</strong>
+                            <br>Pending
+                        </div>
+                        <div class="col-4">
+                            <strong class="text-success">{{ paid_pct|default:0 }}%</strong>
+                            <br>Paid
+                        </div>
+                        <div class="col-4">
+                            <strong class="text-danger">{{ failed_pct|default:0 }}%</strong>
+                            <br>Failed
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Selling Products -->
+        <div class="col-md-8">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy text-warning"></i> Top Selling Products
+                    </h5>
+                    <a href="{% url 'admin_products' %}" class="btn btn-sm btn-outline-dark">
+                        View All Products
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Sold</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in top_products %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-{% if forloop.counter == 1 %}warning{% elif forloop.counter == 2 %}secondary{% elif forloop.counter == 3 %}danger{% else %}light text-dark{% endif %}">
+                                        #{{ forloop.counter }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if product.image %}
+                                            <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                                                 style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px;" 
+                                                 class="me-2">
+                                        {% endif %}
+                                        <div>
+                                            <strong>{{ product.name }}</strong>
+                                            {% if product.is_featured %}
+                                                <span class="badge bg-warning text-dark ms-1">⭐</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ product.category.name|default:"N/A" }}</td>
+                                <td class="fw-bold">${{ product.price|floatformat:2 }}</td>
+                                <td>
+                                    {% if product.stock_status == 'in_stock' %}
+                                        <span class="badge bg-success">{{ product.stock_quantity }}</span>
+                                    {% elif product.stock_status == 'low_stock' %}
+                                        <span class="badge bg-warning">{{ product.stock_quantity }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">0</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">{{ product.total_sold|default:0 }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <i class="fas fa-box-open fa-3x text-muted mb-2"></i>
+                                    <p class="text-muted">No sales data yet</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders Table -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list text-primary"></i> Recent Orders
+                    </h5>
+                    <div>
+                        <a href="{% url 'admin_orders' %}" class="btn btn-sm btn-outline-dark me-2">
+                            View All Orders
+                        </a>
+                        <a href="{% url 'admin_inventory' %}" class="btn btn-sm btn-premium">
+                            <i class="fas fa-boxes"></i> Inventory
+                        </a>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td>
+                                    <strong>#{{ order.id }}</strong>
+                                </td>
+                                <td>
+                                    <div>
+                                        <strong>{{ order.name }}</strong>
+                                        {% if order.user %}
+                                            <br><small class="text-muted">Registered User</small>
+                                        {% else %}
+                                            <br><small class="text-muted">Guest</small>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>{{ order.phone }}</td>
+                                <td>{{ order.email }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ order.items.count }}</span>
+                                </td>
+                                <td class="fw-bold">${{ order.total_price|floatformat:2 }}</td>
+                                <td>
+                                    {% if order.status == 'Paid' %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle"></i> {{ order.status }}
+                                        </span>
+                                    {% elif order.status == 'Pending' %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-clock"></i> {{ order.status }}
+                                        </span>
+                                    {% elif order.status == 'Completed' %}
+                                        <span class="badge bg-primary">
+                                            <i class="fas fa-shipping-fast"></i> {{ order.status }}
+                                        </span>
+                                    {% elif order.status == 'Cancelled' %}
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-ban"></i> {{ order.status }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times-circle"></i> {{ order.status }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>{{ order.created_at|date:"M d, Y" }}</small>
+                                    <br>
+                                    <small class="text-muted">{{ order.created_at|time:"H:i" }}</small>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'order_detail' order.id %}" 
+                                           class="btn btn-outline-dark" 
+                                           title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'admin_orders' %}" 
+                                           class="btn btn-outline-primary" 
+                                           title="Update Status">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center py-4">
+                                    <i class="fas fa-shopping-cart fa-3x text-muted mb-2"></i>
+                                    <p class="text-muted">No orders yet</p>
+                                    <a href="{% url 'shop' %}" class="btn btn-premium btn-sm">
+                                        <i class="fas fa-store"></i> Visit Shop
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions & Low Stock Alerts -->
+    <div class="row g-4">
+        <!-- Quick Actions -->
+        <div class="col-md-6">
+            <div class="glass-card p-4 h-100">
+                <h5 class="mb-4">
+                    <i class="fas fa-bolt text-warning"></i> Quick Actions
+                </h5>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <a href="/admin/store/product/add/" class="text-decoration-none">
+                            <div class="border rounded p-3 text-center h-100 hover-shadow">
+                                <i class="fas fa-plus-circle fa-2x text-success mb-2"></i>
+                                <h6 class="mb-0">Add Product</h6>
+                                <small class="text-muted">New cake item</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'admin_inventory' %}" class="text-decoration-none">
+                            <div class="border rounded p-3 text-center h-100 hover-shadow">
+                                <i class="fas fa-boxes fa-2x text-primary mb-2"></i>
+                                <h6 class="mb-0">Inventory</h6>
+                                <small class="text-muted">Manage stock</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'admin_orders' %}" class="text-decoration-none">
+                            <div class="border rounded p-3 text-center h-100 hover-shadow">
+                                <i class="fas fa-clipboard-list fa-2x text-info mb-2"></i>
+                                <h6 class="mb-0">Orders</h6>
+                                <small class="text-muted">Manage all orders</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="/admin/" class="text-decoration-none">
+                            <div class="border rounded p-3 text-center h-100 hover-shadow">
+                                <i class="fas fa-cog fa-2x text-secondary mb-2"></i>
+                                <h6 class="mb-0">Django Admin</h6>
+                                <small class="text-muted">Full admin panel</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Low Stock Alerts -->
+        <div class="col-md-6">
+            <div class="glass-card p-4 h-100">
+                <h5 class="mb-4">
+                    <i class="fas fa-exclamation-triangle text-danger"></i> Low Stock Alerts
+                </h5>
+                {% if low_stock_products %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Stock</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in low_stock_products %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ product.name }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning text-dark">
+                                            {{ product.stock_quantity }} units
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if product.stock_status == 'low_stock' %}
+                                            <span class="badge bg-warning">Low</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Out</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="/admin/store/product/{{ product.id }}/change/" 
+                                           class="btn btn-sm btn-outline-warning">
+                                            <i class="fas fa-plus"></i> Restock
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                        <p class="text-muted mb-0">All products well stocked!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- System Info -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <i class="fas fa-server fa-2x text-muted mb-2"></i>
+                        <p class="mb-0 small text-muted">Django {{ django_version|default:"5.0" }}</p>
+                    </div>
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <i class="fas fa-database fa-2x text-muted mb-2"></i>
+                        <p class="mb-0 small text-muted">SQLite Database</p>
+                    </div>
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <i class="fas fa-shield-alt fa-2x text-muted mb-2"></i>
+                        <p class="mb-0 small text-muted">Admin Access</p>
+                    </div>
+                    <div class="col-md-3">
+                        <i class="fas fa-clock fa-2x text-muted mb-2"></i>
+                        <p class="mb-0 small text-muted">Last Updated: {{ now|date:"M d, Y H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Styles -->
+<style>
+    .hover-shadow {
+        transition: all 0.3s ease;
+    }
+    .hover-shadow:hover {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transform: translateY(-2px);
+    }
+    .progress-bar {
+        transition: width 0.5s ease;
+    }
+</style>
+{% endblock %}

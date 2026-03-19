@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; background: #FFF5E4; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 20px; max-width: 600px; margin: auto; }
+        .header { text-align: center; color: #FF8FA3; }
+        .order-details { background: #f9f9f9; padding: 20px; border-radius: 10px; margin: 20px 0; }
+        .btn { background: #FF8FA3; color: white; padding: 12px 30px; text-decoration: none; border-radius: 50px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍰 Sweet Whisk</h1>
+            <h2>Order Confirmation</h2>
+        </div>
+        
+        <p>Dear {{ order.name }},</p>
+        <p>Thank you for your order! We've received your payment and will start preparing your delicious cakes.</p>
+        
+        <div class="order-details">
+            <h3>Order #{{ order.id }}</h3>
+            <p><strong>Total:</strong> ${{ order.total_price }}</p>
+            <p><strong>M-Pesa Receipt:</strong> {{ order.mpesa_receipt }}</p>
+            <p><strong>Delivery Address:</strong> {{ order.address }}</p>
+        </div>
+        
+        <p>You can track your order status anytime from your dashboard.</p>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="http://yourdomain.com/order/{{ order.id }}/" class="btn">Track Order</a>
+        </div>
+        
+        <p>Questions? Reply to this email or call us at +254 700 000 000</p>
+        
+        <p style="text-align: center; color: #888; font-size: 12px;">
+            © 2024 Sweet Whisk. All rights reserved.
+        </p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}My Dashboard | Sweet Whisk{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="display-6">👤 My Dashboard</h2>
+            <p class="text-muted">View your orders and account information</p>
+        </div>
+    </div>
+
+    <!-- User Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="glass-card p-4 text-center">
+                <i class="fas fa-shopping-bag fa-3x text-primary mb-3"></i>
+                <h3>{{ total_orders }}</h3>
+                <p class="text-muted">Total Orders</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 text-center">
+                <i class="fas fa-dollar-sign fa-3x text-success mb-3"></i>
+                <h3>${{ total_spent|floatformat:2 }}</h3>
+                <p class="text-muted">Total Spent</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 text-center">
+                <i class="fas fa-clock fa-3x text-warning mb-3"></i>
+                <h3>{{ pending_orders }}</h3>
+                <p class="text-muted">Pending Orders</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- User Info -->
+        <div class="col-md-3 mb-4">
+            <div class="glass-card p-4 text-center">
+                <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=FFC4D6&color=fff" 
+                     class="rounded-circle mb-3" width="100">
+                <h5>{{ user.get_full_name|default:user.username }}</h5>
+                <p class="text-muted small">{{ user.email }}</p>
+                <p class="text-muted small">Member since: {{ user.date_joined|date:"M Y" }}</p>
+                <hr>
+                <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-danger w-100">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Orders -->
+        <div class="col-md-9">
+            <div class="glass-card p-4">
+                <h4 class="mb-4">📦 My Orders</h4>
+                {% if orders %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Receipt</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td>#{{ order.id }}</td>
+                                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                    <td>${{ order.total_price|floatformat:2 }}</td>
+                                    <td>
+                                        {% if order.status == 'Paid' %}
+                                            <span class="badge bg-success">✓ Paid</span>
+                                        {% elif order.status == 'Pending' %}
+                                            <span class="badge bg-warning">⏳ Pending</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">✗ Failed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ order.mpesa_receipt|default:"-" }}</td>
+                                    <td>
+                                        <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline-dark">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+                        <p class="text-muted">No orders yet</p>
+                        <a href="{% url 'shop' %}" class="btn btn-premium">Start Shopping</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

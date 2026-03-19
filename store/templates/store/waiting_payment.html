@@ -1,0 +1,24 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<div class="container py-5 mt-5 text-center">
+    <div class="spinner-border text-danger mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+    <h3>Check Your Phone!</h3>
+    <p class="lead mt-3">
+        We've sent an M-Pesa prompt to <strong>{{ order.phone }}</strong>
+    </p>
+    <p class="text-muted">
+        Enter your PIN to complete Order #{{ order.id }}
+    </p>
+    <div class="mt-4 p-4 glass-card d-inline-block">
+        <p class="mb-2">Order Total:</p>
+        <h2 class="text-danger">${{ order.total_price }}</h2>
+    </div>
+    <p class="text-muted mt-4">
+        Waiting for payment confirmation...
+    </p>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-dark mt-3">
+        Go to Dashboard
+    </a>
+</div>
+{% endblock %}
